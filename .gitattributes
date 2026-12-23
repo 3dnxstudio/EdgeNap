@@ -1,0 +1,4 @@
+# The same line ends everywhere, so that the same source gives the same exe.
+* text=auto eol=lf
+*.png binary
+*.ico binary

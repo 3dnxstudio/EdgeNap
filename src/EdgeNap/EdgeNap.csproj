@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET Framework 4.8 ships with Windows 10 and 11: one small exe, nothing to install. -->
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <Prefer32Bit>false</Prefer32Bit>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AssemblyName>EdgeNap</AssemblyName>
+    <RootNamespace>EdgeNap</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\EdgeNap.ico</ApplicationIcon>
+    <StartupObject>EdgeNap.Program</StartupObject>
+
+    <Version>1.0.0</Version>
+    <Product>EdgeNap</Product>
+    <AssemblyTitle>EdgeNap</AssemblyTitle>
+    <Company>3DNX Studio</Company>
+    <Copyright>© 2026 3DNX Studio, MIT License</Copyright>
+    <Description>Turn the Corsair XENEON EDGE off and on from Windows.</Description>
+
+    <!-- No .config next to the exe, and no local path of the build machine inside it. -->
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Resource Include="Assets\EdgeNap.ico" />
+    <EmbeddedResource Include="Lang\*.json" LogicalName="lang/%(Filename).json" />
+    <InternalsVisibleTo Include="EdgeNap.Tests" />
+  </ItemGroup>
+
+</Project>

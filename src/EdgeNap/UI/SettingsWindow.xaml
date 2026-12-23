@@ -1,0 +1,177 @@
+<Window x:Class="EdgeNap.UI.SettingsWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:EdgeNap.UI"
+        xmlns:core="clr-namespace:EdgeNap.Core"
+        Title="EdgeNap" Width="760" Height="820" MinWidth="560" MinHeight="420"
+        WindowStartupLocation="Manual" UseLayoutRounding="True" Icon="/Assets/EdgeNap.ico"
+        FontFamily="{StaticResource TextFont}" Foreground="{DynamicResource TextPrimary}">
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel x:Name="Page" MaxWidth="800" Margin="24,8,24,32">
+
+            <!-- The screen itself -->
+            <Border CornerRadius="8" BorderThickness="1" Padding="24,20" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="328" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <Button Style="{StaticResource BareButton}" Click="OnToggle" IsTabStop="False" VerticalAlignment="Center"
+                            AutomationProperties.Name="{Binding ActionText}" IsEnabled="{Binding HasScreen}">
+                        <ui:EdgePreview IsLit="{Binding IsLit}" Level="{Binding C.Backlight, Mode=OneWay}" Warmth="{Binding C.Warmth, Mode=OneWay}" />
+                    </Button>
+                    <StackPanel Grid.Column="1" Margin="24,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="XENEON EDGE" Style="{StaticResource Body}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource Caption}" FontSize="13" Margin="0,2,0,0" AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock Text="{Binding HelpText}" Style="{StaticResource Caption}" Margin="0,8,0,0"
+                                   Visibility="{Binding HelpText, Converter={StaticResource Show}}" />
+                        <Button Content="{ui:Tr action.retry}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="OnRetry"
+                                Visibility="{Binding HasProblem, Converter={StaticResource Show}}" />
+                        <Button Style="{StaticResource AccentButton}" HorizontalAlignment="Left" MinHeight="34" Padding="16,6" Margin="0,12,0,0"
+                                Content="{Binding ActionText}" Click="OnToggle" Visibility="{Binding HasScreen, Converter={StaticResource Show}}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- How it turns off -->
+            <TextBlock Text="{ui:Tr section.mode}" Style="{StaticResource SectionTitle}" />
+            <RadioButton Style="{StaticResource ChoiceCard}" GroupName="Mode" Margin="0,0,0,4"
+                         IsChecked="{Binding C.OffMode, Converter={StaticResource Is}, ConverterParameter={x:Static core:OffMode.Standby}}"
+                         AutomationProperties.Name="{ui:Tr mode.standby}" AutomationProperties.HelpText="{ui:Tr mode.standby.text}">
+                <StackPanel>
+                    <TextBlock Text="{ui:Tr mode.standby}" Style="{StaticResource Body}" />
+                    <TextBlock Text="{ui:Tr mode.standby.text}" Style="{StaticResource Caption}" Margin="0,2,0,0" />
+                </StackPanel>
+            </RadioButton>
+            <RadioButton Style="{StaticResource ChoiceCard}" GroupName="Mode"
+                         IsChecked="{Binding C.OffMode, Converter={StaticResource Is}, ConverterParameter={x:Static core:OffMode.Blackout}}"
+                         AutomationProperties.Name="{ui:Tr mode.blackout}" AutomationProperties.HelpText="{ui:Tr mode.blackout.text}">
+                <StackPanel>
+                    <TextBlock Text="{ui:Tr mode.blackout}" Style="{StaticResource Body}" />
+                    <TextBlock Text="{ui:Tr mode.blackout.text}" Style="{StaticResource Caption}" Margin="0,2,0,0" />
+                </StackPanel>
+            </RadioButton>
+
+            <!-- On its own -->
+            <TextBlock Text="{ui:Tr section.auto}" Style="{StaticResource SectionTitle}" />
+            <ui:SettingCard Glyph="&#xE72E;" Title="{ui:Tr auto.lock}" Description="{ui:Tr auto.lock.text}">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding C.OffWhenLocked}" AutomationProperties.Name="{ui:Tr auto.lock}" />
+            </ui:SettingCard>
+            <ui:SettingCard Glyph="&#xE916;" Title="{ui:Tr auto.idle}" Description="{ui:Tr auto.idle.text}">
+                <StackPanel Orientation="Horizontal">
+                    <ComboBox Margin="0,0,16,0" ItemsSource="{Binding IdleChoices}" SelectedValuePath="Value" SelectedValue="{Binding C.IdleMinutes}"
+                              IsEnabled="{Binding C.OffWhenIdle, Mode=OneWay}" AutomationProperties.Name="{ui:Tr auto.idle}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding C.OffWhenIdle}" AutomationProperties.Name="{ui:Tr auto.idle}" />
+                </StackPanel>
+            </ui:SettingCard>
+            <ui:SettingCard Glyph="&#xE708;" Title="{ui:Tr auto.night}" Description="{ui:Tr auto.night.text}" ShowDetails="{Binding C.NightEnabled, Mode=OneWay}">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding C.NightEnabled}" AutomationProperties.Name="{ui:Tr auto.night}" />
+                <ui:SettingCard.Details>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" MinWidth="150" />
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="56" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="42" />
+                            <RowDefinition Height="42" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{ui:Tr night.hours}" Style="{StaticResource Body}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
+                            <ComboBox MinWidth="104" ItemsSource="{Binding FromChoices}" SelectedValuePath="Value" SelectedValue="{Binding C.NightFrom}" AutomationProperties.Name="{ui:Tr night.from}" />
+                            <TextBlock Text="&#x2192;" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="10,0" />
+                            <ComboBox MinWidth="104" ItemsSource="{Binding ToChoices}" SelectedValuePath="Value" SelectedValue="{Binding C.NightTo}" AutomationProperties.Name="{ui:Tr night.to}" />
+                        </StackPanel>
+                        <TextBlock Grid.Row="1" Text="{ui:Tr night.action}" Style="{StaticResource Body}" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Left" ItemsSource="{Binding NightActions}" SelectedValuePath="Value"
+                                  SelectedValue="{Binding C.NightAction}" AutomationProperties.Name="{ui:Tr night.action}" />
+                        <TextBlock Grid.Row="2" Text="{ui:Tr image.backlight}" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="0,0,16,0"
+                                   Visibility="{Binding NightDims, Converter={StaticResource Show}}" />
+                        <Slider Grid.Row="2" Grid.Column="1" Height="42" Value="{Binding C.NightBacklight}" AutomationProperties.Name="{ui:Tr image.backlight}"
+                                Visibility="{Binding NightDims, Converter={StaticResource Show}}" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding C.NightBacklight, Mode=OneWay, Converter={StaticResource Percent}}" Style="{StaticResource Caption}"
+                                   VerticalAlignment="Center" HorizontalAlignment="Right" Visibility="{Binding NightDims, Converter={StaticResource Show}}" />
+                        <TextBlock Grid.Row="3" Text="{ui:Tr image.warmth}" Style="{StaticResource Body}" VerticalAlignment="Center"
+                                   Visibility="{Binding NightDims, Converter={StaticResource Show}}" />
+                        <Slider Grid.Row="3" Grid.Column="1" Height="42" Value="{Binding C.NightWarmth}" AutomationProperties.Name="{ui:Tr image.warmth}"
+                                Visibility="{Binding NightDims, Converter={StaticResource Show}}" />
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding C.NightWarmth, Mode=OneWay, Converter={StaticResource Percent}}" Style="{StaticResource Caption}"
+                                   VerticalAlignment="Center" HorizontalAlignment="Right" Visibility="{Binding NightDims, Converter={StaticResource Show}}" />
+                    </Grid>
+                </ui:SettingCard.Details>
+            </ui:SettingCard>
+
+            <!-- Picture -->
+            <TextBlock Text="{ui:Tr section.image}" Style="{StaticResource SectionTitle}" />
+            <StackPanel IsEnabled="{Binding C.CanAdjust, Mode=OneWay}">
+                <ui:SettingCard Glyph="&#xE706;" Title="{ui:Tr image.backlight}" Description="{ui:Tr image.backlight.text}">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="180" Value="{Binding C.Backlight}" AutomationProperties.Name="{ui:Tr image.backlight}" />
+                        <TextBlock Width="48" Text="{Binding C.Backlight, Mode=OneWay, Converter={StaticResource Percent}}" Style="{StaticResource Caption}" TextAlignment="Right" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ui:SettingCard>
+                <ui:SettingCard Glyph="&#xEA80;" Title="{ui:Tr image.warmth}" Description="{ui:Tr image.warmth.text}">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="180" Value="{Binding C.Warmth}" AutomationProperties.Name="{ui:Tr image.warmth}" />
+                        <TextBlock Width="48" Text="{Binding C.Warmth, Mode=OneWay, Converter={StaticResource Percent}}" Style="{StaticResource Caption}" TextAlignment="Right" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ui:SettingCard>
+                <ui:SettingCard Glyph="&#xE7A1;" Title="{ui:Tr image.contrast}">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="180" Value="{Binding C.Contrast}" AutomationProperties.Name="{ui:Tr image.contrast}" />
+                        <TextBlock Width="48" Text="{Binding C.Contrast, Mode=OneWay, Converter={StaticResource Percent}}" Style="{StaticResource Caption}" TextAlignment="Right" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ui:SettingCard>
+                <ui:SettingCard Glyph="&#xE7B3;" Title="{ui:Tr image.sharpness}">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="180" Maximum="{Binding C.SharpnessMaximum, Mode=OneWay}" LargeChange="1" Value="{Binding C.Sharpness}" AutomationProperties.Name="{ui:Tr image.sharpness}" />
+                        <TextBlock Width="48" Text="{Binding C.Sharpness, Mode=OneWay}" Style="{StaticResource Caption}" TextAlignment="Right" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ui:SettingCard>
+            </StackPanel>
+
+            <!-- Controls -->
+            <TextBlock Text="{ui:Tr section.controls}" Style="{StaticResource SectionTitle}" />
+            <ui:SettingCard Glyph="&#xE765;" Title="{ui:Tr hotkey.title}" Description="{ui:Tr hotkey.text}">
+                <StackPanel>
+                    <Button x:Name="HotkeyBox" MinWidth="180" Click="OnRecordHotkey" LostKeyboardFocus="OnHotkeyFocusLost"
+                            Content="{Binding HotkeyBoxText}" AutomationProperties.Name="{ui:Tr hotkey.title}" />
+                    <TextBlock Text="{Binding HotkeyWarning}" Style="{StaticResource Caption}" Foreground="{DynamicResource Warning}" MaxWidth="180" Margin="0,6,0,0"
+                               Visibility="{Binding HotkeyWarning, Converter={StaticResource Show}}" />
+                </StackPanel>
+            </ui:SettingCard>
+            <ui:SettingCard Glyph="&#xE815;" Title="{ui:Tr touch.title}" Description="{ui:Tr touch.text}">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding TouchToSleep}" AutomationProperties.Name="{ui:Tr touch.title}" />
+            </ui:SettingCard>
+            <ui:SettingCard Glyph="&#xE962;" Title="{ui:Tr tray.title}" Description="{ui:Tr tray.text}" />
+            <ui:SettingCard Glyph="&#xE756;" Title="{ui:Tr command.title}" Description="{ui:Tr command.text}">
+                <Button x:Name="CopyCommandButton" Content="{ui:Tr command.copy}" Click="OnCopyCommand" />
+            </ui:SettingCard>
+
+            <!-- General -->
+            <TextBlock Text="{ui:Tr section.general}" Style="{StaticResource SectionTitle}" />
+            <ui:SettingCard Glyph="&#xE7E8;" Title="{ui:Tr general.autostart}" Description="{ui:Tr general.autostart.text}">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows}" AutomationProperties.Name="{ui:Tr general.autostart}" />
+            </ui:SettingCard>
+            <ui:SettingCard Glyph="&#xF2B7;" Title="{ui:Tr general.language}">
+                <ComboBox MinWidth="200" ItemsSource="{Binding Languages}" SelectedValuePath="Value" SelectedValue="{Binding Language}" AutomationProperties.Name="{ui:Tr general.language}" />
+            </ui:SettingCard>
+
+            <!-- About -->
+            <TextBlock Text="{ui:Tr section.about}" Style="{StaticResource SectionTitle}" />
+            <Border CornerRadius="4" BorderThickness="1" Padding="16" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="{Binding VersionText}" Style="{StaticResource Body}" />
+                    <TextBlock Text="{ui:Tr about.text}" Style="{StaticResource Caption}" Margin="0,4,0,8" />
+                    <WrapPanel Margin="-8,0,0,0">
+                        <Button Style="{StaticResource LinkButton}" Content="{ui:Tr about.project}" Click="OnOpenProject" />
+                        <Button x:Name="DiagnosticsButton" Style="{StaticResource LinkButton}" Content="{ui:Tr about.diagnostics}" Click="OnCopyDiagnostics" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

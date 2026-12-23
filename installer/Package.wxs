@@ -1,0 +1,46 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="EdgeNap" Manufacturer="3DNX Studio" Version="$(var.Version)" Scope="perUser"
+           UpgradeCode="6f2f7a53-0f0c-4c0e-9c0a-5f8f4c0b7d21" Compressed="yes">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of EdgeNap is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon" SourceFile="$(var.Icon)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/3dnxstudio/EdgeNap" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="EdgeNap">
+          <Component Id="App" Guid="b0a4a2b9-6d1f-4a59-8d43-3a1e1a6f8e02">
+            <File Id="AppExe" Source="$(var.Exe)" />
+            <RegistryValue Root="HKCU" Key="Software\3DNX Studio\EdgeNap" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+            <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenu" Guid="4c9d0b0e-2c61-4a36-9d1e-7ab6d3f0c4e5">
+        <Shortcut Id="StartMenuShortcut" Name="EdgeNap" Target="[INSTALLFOLDER]EdgeNap.exe" WorkingDirectory="INSTALLFOLDER"
+                  Description="Turn the XENEON EDGE off and on" Icon="AppIcon" />
+        <RegistryValue Root="HKCU" Key="Software\3DNX Studio\EdgeNap" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="Main">
+      <ComponentRef Id="App" />
+      <ComponentRef Id="StartMenu" />
+    </Feature>
+
+    <!-- Closes the app, which lights the screen again, and forgets "Start with Windows". Not on upgrades. -->
+    <CustomAction Id="Cleanup" FileRef="AppExe" ExeCommand="--cleanup" Execute="immediate" Return="ignore" />
+    <!-- Opens the settings once installed, so that something visible happens. -->
+    <CustomAction Id="Launch" FileRef="AppExe" ExeCommand="" Execute="immediate" Return="asyncNoWait" />
+    <InstallExecuteSequence>
+      <Custom Action="Cleanup" Before="InstallValidate" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="Launch" After="InstallFinalize" Condition="NOT REMOVE AND UILevel &gt; 2" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

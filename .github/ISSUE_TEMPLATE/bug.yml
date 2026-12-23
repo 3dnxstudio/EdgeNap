@@ -1,0 +1,22 @@
+name: Something does not work
+description: The screen does not turn off, does not come back, or the app misbehaves
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: In EdgeNap, Settings > About > Copy details for a bug report, then paste here.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: cable
+    attributes:
+      label: How is the screen connected?
+      placeholder: DisplayPort to an NVIDIA RTX 4070, USB-C for power

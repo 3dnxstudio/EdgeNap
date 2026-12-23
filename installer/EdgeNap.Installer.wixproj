@@ -1,0 +1,19 @@
+<!-- Stay on WiX 5: from version 6 on, it comes with a maintenance fee agreement. -->
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <!-- Per-user MSI: no administrator rights, a Start menu entry, listed in Settings > Apps. -->
+  <PropertyGroup>
+    <OutputName>EdgeNap-$(Version)</OutputName>
+    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <DefineConstants>Version=$(Version);Exe=$(MSBuildProjectDirectory)\..\src\EdgeNap\bin\Release\net48\EdgeNap.exe;Icon=$(MSBuildProjectDirectory)\..\src\EdgeNap\Assets\EdgeNap.ico</DefineConstants>
+    <!-- These checks are about machine-wide installs. -->
+    <SuppressIces>ICE38;ICE64;ICE91</SuppressIces>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Package.wxs" />
+  </ItemGroup>
+
+</Project>

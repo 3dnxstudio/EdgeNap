@@ -1,0 +1,72 @@
+<Window x:Class="EdgeNap.UI.Flyout" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:EdgeNap.UI"
+        Title="EdgeNap" Width="360" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize"
+        ShowInTaskbar="False" Topmost="True" UseLayoutRounding="True"
+        FontFamily="{StaticResource TextFont}" Foreground="{DynamicResource TextPrimary}">
+    <Grid x:Name="Root" Margin="16,12,16,14">
+        <Grid.RenderTransform>
+            <TranslateTransform x:Name="Slide" />
+        </Grid.RenderTransform>
+        <StackPanel>
+
+            <Grid Margin="0,0,-6,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="XENEON EDGE" Style="{StaticResource Body}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource Caption}" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+                <Button Grid.Column="1" x:Name="SettingsButton" Content="&#xE713;" Style="{StaticResource IconButton}"
+                        ToolTip="{ui:Tr action.settings}" AutomationProperties.Name="{ui:Tr action.settings}" Click="OnSettings" />
+            </Grid>
+
+            <Button Style="{StaticResource BareButton}" Click="OnToggle" IsTabStop="False"
+                    AutomationProperties.Name="{Binding ActionText}" IsEnabled="{Binding HasScreen}">
+                <ui:EdgePreview x:Name="Preview" Height="104" IsLit="{Binding IsLit}" Level="{Binding C.Backlight, Mode=OneWay}" Warmth="{Binding C.Warmth, Mode=OneWay}" />
+            </Button>
+
+            <StackPanel Visibility="{Binding HasProblem, Converter={StaticResource Show}}">
+                <TextBlock Text="{Binding HelpText}" Style="{StaticResource Caption}" Margin="0,8,0,12" />
+                <Button Content="{ui:Tr action.retry}" HorizontalAlignment="Stretch" Click="OnRetry" />
+            </StackPanel>
+
+            <StackPanel Visibility="{Binding HasScreen, Converter={StaticResource Show}}">
+                <Button x:Name="PowerButton" Style="{StaticResource AccentButton}" Margin="0,6,0,0" Click="OnToggle"
+                        AutomationProperties.Name="{Binding ActionText}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE7E8;" FontFamily="{StaticResource IconFont}" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding ActionText}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Text="{Binding HotkeyHint}" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,6,0,0"
+                           Visibility="{Binding HotkeyHint, Converter={StaticResource Show}}" />
+
+                <Grid Margin="0,10,0,0" IsEnabled="{Binding C.CanAdjust, Mode=OneWay}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="32" />
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="48" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="40" />
+                        <RowDefinition Height="40" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="&#xE706;" Style="{StaticResource Icon}" HorizontalAlignment="Left" ToolTip="{ui:Tr image.backlight}" />
+                    <Slider Grid.Column="1" Value="{Binding C.Backlight}" PreviewMouseWheel="OnWheel"
+                            ToolTip="{ui:Tr image.backlight}" AutomationProperties.Name="{ui:Tr image.backlight}" />
+                    <TextBlock Grid.Column="2" Text="{Binding C.Backlight, Mode=OneWay, Converter={StaticResource Percent}}" Style="{StaticResource Caption}"
+                               VerticalAlignment="Center" HorizontalAlignment="Right" TextWrapping="NoWrap" />
+                    <TextBlock Grid.Row="1" Text="&#xEA80;" Style="{StaticResource Icon}" HorizontalAlignment="Left" ToolTip="{ui:Tr image.warmth}" />
+                    <Slider Grid.Row="1" Grid.Column="1" Value="{Binding C.Warmth}" PreviewMouseWheel="OnWheel"
+                            ToolTip="{ui:Tr image.warmth}" AutomationProperties.Name="{ui:Tr image.warmth}" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding C.Warmth, Mode=OneWay, Converter={StaticResource Percent}}" Style="{StaticResource Caption}"
+                               VerticalAlignment="Center" HorizontalAlignment="Right" TextWrapping="NoWrap" />
+                </Grid>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>
